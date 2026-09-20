@@ -1,0 +1,227 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Node {
+    char val;
+    Node *left, *right;
+
+    Node(char c) {
+        val = c;
+        left = right = nullptr;
+    }
+};
+
+class Tree {
+    Node *Root;
+
+public:
+    Tree() { Root = nullptr; }
+
+    
+    Node* prefix(string &expr) {
+        reverse(expr.begin(), expr.end());
+        stack<Node*> s;
+
+        for (char c : expr) {
+            Node *newNode = new Node(c);
+
+            if (isalnum(c)) {
+                s.push(newNode);  // Operand → Push directly
+            } else {
+                if (s.size() < 2) {
+                    cout << "Invalid Expression!\n";
+                    return nullptr;
+                }
+                newNode->left = s.top(); s.pop();
+                newNode->right = s.top(); s.pop();
+                s.push(newNode);  // Operator → Create subtree
+            }
+        }
+
+        return (s.size() == 1) ? s.top() : nullptr;
+    }
+
+        void preOrder(Node *root) {
+        if (root) {
+            cout << root->val << " ";
+            preOrder(root->left);
+            preOrder(root->right);
+        }
+    }
+
+       void preOrder_(Node *root) {
+        if (!root) return;
+
+        cout << "\nPreorder (Non-Recursive): ";
+        stack<Node*> stk;
+        stk.push(root);
+
+        while (!stk.empty()) {
+            Node *curr = stk.top(); stk.pop();
+            cout << curr->val << " ";
+
+            if (curr->right) stk.push(curr->right);
+            if (curr->left) stk.push(curr->left);
+        }
+        cout << endl;
+    }
+
+   
+    void inOrder(Node *root) {
+        if (root) {
+            inOrder(root->left);
+            cout << root->val << " ";
+            inOrder(root->right);
+        }
+    }
+
+      void inOrder_(Node *root) {
+        if (!root) return;
+
+        stack<Node*> stk;
+        Node *curr = root;
+
+        cout << "\nInorder (Non-Recursive): ";
+        while (curr || !stk.empty()) {
+            while (curr) {
+                stk.push(curr);
+                curr = curr->left;
+            }
+            curr = stk.top(); stk.pop();
+            cout << curr->val << " ";
+            curr = curr->right;
+        }
+        cout << endl;
+    }
+
+       void postOrder(Node *root) {
+        if (root) {
+            postOrder(root->left);
+            postOrder(root->right);
+            cout << root->val << " ";
+        }
+    }
+
+       void newPostOrder(Node *root) {
+        if (!root) return;
+
+        stack<Node*> s1, s2;
+        s1.push(root);
+
+        while (!s1.empty()) {
+            Node *curr = s1.top(); s1.pop();
+            s2.push(curr);
+
+            if (curr->left) s1.push(curr->left);
+            if (curr->right) s1.push(curr->right);
+        }
+
+        cout << "\nPostorder (Non-Recursive): ";
+        while (!s2.empty()) {
+            cout << s2.top()->val << " ";
+            s2.pop();
+        }
+        cout << endl;
+    }
+
+       void deleteTree(Node *root) {
+        if (root) {
+            deleteTree(root->left);
+            deleteTree(root->right);
+            delete root;
+        }
+    }
+
+    // 📋 Menu Interface
+    void displayMenu() {
+        int choice;
+        string expr;
+
+        while (true) {
+            cout << "\n-----------------------------\n";
+            cout << "Expression Tree Menu:\n";
+            cout << "1. Construct Expression Tree\n";
+            cout << "2. Preorder Traversal (Recursive)\n";
+            cout << "3. Preorder Traversal (Non-Recursive)\n";
+            cout << "4. Inorder Traversal (Recursive)\n";
+            cout << "5. Inorder Traversal (Non-Recursive)\n";
+            cout << "6. Postorder Traversal (Recursive)\n";
+            cout << "7. Postorder Traversal (Non-Recursive)\n";
+            cout << "8. Delete Tree\n";
+            cout << "9. Exit\n";
+            cout << "Enter your choice: ";
+            cin >> choice;
+
+            switch (choice) {
+                case 1:
+                    cout << "Enter prefix expression (e.g., +--a*bc/def): ";
+                    cin >> expr;
+                    deleteTree(Root); // Clear previous tree
+                    Root = prefix(expr);
+                    if (Root) cout << "Tree constructed successfully.\n";
+                    else cout << "Failed to construct tree.\n";
+                    break;
+
+                case 2:
+                    if (!Root) cout << "Tree is empty.\n";
+                    else {
+                        cout << "Preorder (Recursive): ";
+                        preOrder(Root); cout << endl;
+                    }
+                    break;
+
+                case 3:
+                    if (!Root) cout << "Tree is empty.\n";
+                    else preOrder_(Root);
+                    break;
+
+                case 4:
+                    if (!Root) cout << "Tree is empty.\n";
+                    else {
+                        cout << "Inorder (Recursive): ";
+                        inOrder(Root); cout << endl;
+                    }
+                    break;
+
+                case 5:
+                    if (!Root) cout << "Tree is empty.\n";
+                    else inOrder_(Root);
+                    break;
+
+                case 6:
+                    if (!Root) cout << "Tree is empty.\n";
+                    else {
+                        cout << "Postorder (Recursive): ";
+                        postOrder(Root); cout << endl;
+                    }
+                    break;
+
+                case 7:
+                    if (!Root) cout << "Tree is empty.\n";
+                    else newPostOrder(Root);
+                    break;
+
+                case 8:
+                    deleteTree(Root);
+                    Root = nullptr;
+                    cout << "Tree deleted successfully.\n";
+                    break;
+
+                case 9:
+                    deleteTree(Root);
+                    cout << "Goodbye!\n";
+                    return;
+
+                default:
+                    cout << "Invalid choice. Try again.\n";
+            }
+        }
+    }
+};
+
+
+int main() {
+    Tree t;
+    t.displayMenu();
+    return 0;
+}

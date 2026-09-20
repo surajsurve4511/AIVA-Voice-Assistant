@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\database",
+    "\\extractors",
+    "\\llm",
+    "\\temp",
+    "\\utils"
+  ],
+  "SelectedNode": "\\config.py",
+  "PreviewInSolutionExplorer": false
+}

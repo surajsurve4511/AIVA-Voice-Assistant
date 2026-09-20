@@ -1,0 +1,13 @@
+__pycache__/
+*.log
+logs/
+temp/
+backups/
+embeddings/
+*.sqlite3
+*.bin
+.env
+knowledge_base/**/*.pdf
+knowledge_base/**/*.jpg
+knowledge_base/**/*.png
+

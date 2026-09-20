@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Voice Assistant</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; }
+      #chat { max-width: 800px; margin: 0 auto; }
+      .row { display: flex; gap: 8px; }
+      .messages { border: 1px solid #ddd; padding: 12px; height: 50vh; overflow: auto; margin-bottom: 12px; }
+      .bubble { padding: 8px 10px; border-radius: 8px; margin: 6px 0; max-width: 70%; }
+      .u { background: #eef; margin-left: auto; }
+      .a { background: #f7f7f7; margin-right: auto; }
+      .small { color: #666; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="chat">
+      <h2>Voice Assistant</h2>
+      <div class="messages" id="messages"></div>
+      <div class="row" style="align-items:center; gap:12px; margin-bottom:8px;">
+        <input id="input" type="text" placeholder="Type your message..." style="flex:1"/>
+        <input id="fileFilter" type="text" placeholder="Filter by filename (optional)" style="width:220px"/>
+        <label class="small"><input id="citeToggle" type="checkbox"/> Cite sources</label>
+        <button onclick="send()">Send</button>
+      </div>
+      <hr/>
+      <div>
+        <form id="uploadForm">
+          <input type="file" name="file" />
+          <button type="submit">Upload to Knowledge Base</button>
+        </form>
+        <div id="uploadStatus" class="small"></div>
+      </div>
+    </div>
+
+    <script>
+      const messages = document.getElementById('messages');
+      const input = document.getElementById('input');
+      const uploadForm = document.getElementById('uploadForm');
+      const fileFilter = document.getElementById('fileFilter');
+      const citeToggle = document.getElementById('citeToggle');
+      const uploadStatus = document.getElementById('uploadStatus');
+
+      function addBubble(text, who) {
+        const div = document.createElement('div');
+        div.className = `bubble ${who}`;
+        div.textContent = text;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      async function send() {
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        addBubble(text, 'u');
+        try {
+          const res = await fetch('/chat', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message: text, file: fileFilter.value.trim(), cite: citeToggle.checked})
+          });
+          const data = await res.json();
+          if (data.reply) addBubble(data.reply, 'a');
+          if (Array.isArray(data.sources) && data.sources.length) {
+            addBubble('Sources:\n' + data.sources.join('\n'), 'a');
+          }
+          if (data.script_output) addBubble(`Script output: ${data.script_output}`, 'a');
+        } catch (e) {
+          addBubble('Error: ' + e.message, 'a');
+        }
+      }
+
+      uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        uploadStatus.textContent = 'Uploading...';
+        const formData = new FormData(uploadForm);
+        try {
+          const res = await fetch('/upload', { method: 'POST', body: formData });
+          const data = await res.json();
+          if (data.error) uploadStatus.textContent = 'Error: ' + data.error;
+          else uploadStatus.textContent = 'Uploaded: ' + data.file + ' (processed)';
+        } catch (e) {
+          uploadStatus.textContent = 'Error: ' + e.message;
+        }
+      });
+
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+    </script>
+  </body>
+  </html>
+
+

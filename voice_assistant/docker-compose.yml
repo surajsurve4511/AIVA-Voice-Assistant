@@ -1,0 +1,68 @@
+version: '3.8'
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: voice_assistant_db
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-password123}
+    volumes:
+      - mongodb_data:/data/db
+      - ./backups:/backups
+    ports:
+      - "27017:27017"
+    networks:
+      - voice_assistant_network
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: voice_assistant_ollama
+    restart: always
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - voice_assistant_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  voice_assistant:
+    build: .
+    container_name: voice_assistant_app
+    restart: always
+    depends_on:
+      - mongodb
+      - ollama
+    environment:
+      - MONGODB_URI=mongodb://admin:${MONGO_PASSWORD:-password123}@mongodb:27017/voice_assistant?authSource=admin
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - ENABLE_SCRIPT_EXECUTION=false
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./knowledge_base:/app/knowledge_base
+      - ./logs:/app/logs
+      - ./backups:/app/backups
+    ports:
+      - "8080:8080"
+    networks:
+      - voice_assistant_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  mongodb_data:
+    driver: local
+  ollama_data:
+    driver: local
+
+networks:
+  voice_assistant_network:
+    driver: bridge

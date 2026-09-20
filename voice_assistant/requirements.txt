@@ -1,0 +1,33 @@
+# Core dependencies
+python-dotenv
+pydantic
+
+# Database
+pymongo
+
+# Voice processing
+SpeechRecognition
+pyttsx3
+pyaudio
+
+# Document processing
+PyPDF2
+pdf2image
+pytesseract
+python-docx
+pillow
+opencv-python
+
+# LLM and embeddings
+httpx
+chromadb
+ollama
+numpy
+
+# Web framework and file watching
+flask
+watchdog
+
+# Web and script execution
+beautifulsoup4
+requests

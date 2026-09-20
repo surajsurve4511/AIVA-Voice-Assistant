@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\voice_assistant",
+    "\\voice_assistant\\database",
+    "\\voice_assistant\\embeddings",
+    "\\voice_assistant\\extractors",
+    "\\voice_assistant\\knowledge_base",
+    "\\voice_assistant\\llm",
+    "\\voice_assistant\\temp",
+    "\\voice_assistant\\utils",
+    "\\voice_assistant\\voice"
+  ],
+  "SelectedNode": "\\voice_assistant\\main.py",
+  "PreviewInSolutionExplorer": false
+}

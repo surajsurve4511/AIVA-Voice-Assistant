@@ -1,0 +1,208 @@
+#include <iostream>
+#include <string>
+#include <stack>
+using namespace std;
+
+// Structure to represent each node of the OBST
+struct Node {
+    string key;
+    Node* left;
+    Node* right;
+    Node(string k){
+	 key=k;
+	 left=NULL;
+	 right=NULL;
+}
+};
+
+// Class to build and manage the OBST
+class OBST {
+public:
+    // Step 1: Calculate the weight matrix
+    void calculateWeights(int* p, int* q, int** W, int n) {
+        for (int i = 0; i <= n; i++) {
+            W[i][i] = q[i];
+            for (int j = i + 1; j <= n; j++) {
+                W[i][j] = W[i][j - 1] + p[j] + q[j];
+            }
+        }
+    }
+
+    // Step 2: Find the optimal root between i and j
+    int findOptimalRoot(int** C, int i, int j) {
+        int bestK = i + 1;
+        int minCost = C[i][bestK - 1] + C[bestK][j];
+        for (int k = i + 2; k <= j; k++) {
+            int cost = C[i][k - 1] + C[k][j];
+            if (cost < minCost) {
+                minCost = cost;
+                bestK = k;
+            }
+        }
+        return bestK;
+    }
+
+    // Step 3: Compute cost, weight and root matrices
+    void computeOBST(int* p, int* q, int** W, int** C, int** R, int n) {
+        for (int i = 0; i <= n; i++) {
+            C[i][i] = 0;
+            R[i][i] = 0;
+        }
+
+        for (int size = 1; size <= n; size++) {
+            for (int i = 0; i <= n - size; i++) {
+                int j = i + size;
+                int k = findOptimalRoot(C, i, j);
+                C[i][j] = W[i][j] + C[i][k - 1] + C[k][j];
+                R[i][j] = k;
+            }
+        }
+    }
+
+    // Step 4: Display W, C, and R matrices
+    void displayMatrices(int** W, int** C, int** R, int n) {
+        cout << "\nWeight, Cost, and Root Matrices:\n";
+        for (int i = 0; i <= n; i++) {
+            for (int j = i; j <= n; j++) {
+                cout << "w[" << i << "][" << j << "]= " << W[i][j]
+                     << " , c[" << i << "][" << j << "]= " << C[i][j]
+                     << " , r[" << i << "][" << j << "]= " << R[i][j] << "\n ";
+            }
+            cout << endl;
+        }
+    }
+
+    // Step 5: Build the OBST recursively from R matrix
+    Node* buildTree(int** R, string* keys, int i, int j) {
+        if (i >= j) return NULL;
+        int rootIndex = R[i][j];
+        Node* root = new Node(keys[rootIndex - 1]);
+        root->left = buildTree(R, keys, i, rootIndex - 1);
+        root->right = buildTree(R, keys, rootIndex, j);
+        return root;
+    }
+
+    // Step 6: Non-recursive preorder traversal
+    void nonRecursivePreorder(Node* root) {
+        if (!root) return;
+        stack<Node*> s;
+        s.push(root);
+        while (!s.empty()) {
+            Node* current = s.top();
+            s.pop();
+            cout << current->key << " ";
+            if (current->right) s.push(current->right);
+            if (current->left) s.push(current->left);
+        }
+    }
+};
+
+// Main function with menu
+int main() {
+    int n;
+    cout << "--- Optimal Binary Search Tree Menu ---\n";
+    cout << "1. Input keys and frequencies\n";
+    cout << "2. Display weight, cost, and root matrices\n";
+    cout << "3. Display preorder traversal and total cost\n";
+    cout << "4. Exit\n";
+
+    OBST o;
+    string* keys = NULL;
+    int* p = NULL;
+    int* q = NULL;
+    int** W = NULL;
+    int** C = NULL;
+    int** R = NULL;
+    Node* root = NULL;
+    bool computed = false;
+    int choice;
+
+    do {
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+        switch (choice) {
+            case 1:
+                cout << "Enter number of keys: ";
+                cin >> n;
+
+                // Allocate memory
+                keys = new string[n];
+                p = new int[n + 1];
+                q = new int[n + 1];
+                W = new int*[n + 1];
+                C = new int*[n + 1];
+                R = new int*[n + 1];
+                for (int i = 0; i <= n; i++) {
+                    W[i] = new int[n + 1]();
+                    C[i] = new int[n + 1]();
+                    R[i] = new int[n + 1]();
+                }
+
+                // Input keys and frequencies
+                cout << "Enter " << n << " keys: ";
+                for (int i = 0; i < n; i++) {
+                    cin >> keys[i];
+                }
+
+                cout << "Enter " << n << " successful search frequencies (p[1..n]): ";
+                for (int i = 1; i <= n; i++) {
+                    cin >> p[i];
+                }
+
+                cout << "Enter " << n + 1 << " unsuccessful search frequencies (q[0..n]): ";
+                for (int i = 0; i <= n; i++) {
+                    cin >> q[i];
+                }
+
+                // Compute matrices and build OBST
+                o.calculateWeights(p, q, W, n);
+                o.computeOBST(p, q, W, C, R, n);
+                root = o.buildTree(R, keys, 0, n);
+                computed = true;
+
+                cout << "OBST successfully built.\n";
+                break;
+
+            case 2:
+                if (computed) {
+                    o.displayMatrices(W, C, R, n);
+                } else {
+                    cout << "Please enter data and compute OBST first (Option 1).\n";
+                }
+                break;
+
+            case 3:
+                if (computed) {
+                    cout << "Preorder Traversal of OBST:\n";
+                    o.nonRecursivePreorder(root);
+                    cout << "\nTotal Cost = " << C[0][n] << endl;
+                } else {
+                    cout << "Please enter data and compute OBST first (Option 1).\n";
+                }
+                break;
+
+            case 4:
+                cout << "Exiting...\n";
+                break;
+
+            default:
+                cout << "Invalid choice! Please try again.\n";
+        }
+
+    } while (choice != 4);
+
+    // Memory cleanup
+    delete[] keys;
+    delete[] p;
+    delete[] q;
+    for (int i = 0; i <= n; i++) {
+        delete[] W[i];
+        delete[] C[i];
+        delete[] R[i];
+    }
+    delete[] W;
+    delete[] C;
+    delete[] R;
+
+    return 0;
+}
